@@ -1,0 +1,23 @@
+{
+  "users": {
+    "columns": [
+      [
+        "ID",
+        "int"
+      ],
+      [
+        "name",
+        "str"
+      ],
+      [
+        "age",
+        "int"
+      ],
+      [
+        "is_active",
+        "bool"
+      ]
+    ],
+    "data_file": "data/users.json"
+  }
+}

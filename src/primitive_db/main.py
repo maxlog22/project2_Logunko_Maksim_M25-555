@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
+from .engine import DatabaseEngine
+
+
 def main():
     """Основная функция приложения."""
-    print("DB project is running!")
+    engine = DatabaseEngine()
+    engine.run()
 
 
 if __name__ == "__main__":
