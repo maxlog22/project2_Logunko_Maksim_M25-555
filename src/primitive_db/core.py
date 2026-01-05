@@ -1,27 +1,29 @@
-from .utils import load_metadata, save_metadata, load_table_data, save_table_data
+"""Основная бизнес-логика (создание/удаление таблиц, CRUD-операции)"""
+
+from .constants import DATA_DIR, META_FILE, VALID_TYPES
 from .parser import QueryParser
-from prettytable import PrettyTable
+from .utils import load_metadata, load_table_data, save_metadata, save_table_data
 
 # Пытаемся импортировать декораторы разными способами
 try:
     # Способ 1: из src
-    from src.decorators import handle_db_errors, confirm_action, log_time, create_cacher
+    from src.decorators import confirm_action, create_cacher, handle_db_errors, log_time
 except ImportError:
     try:
         # Способ 2: абсолютный импорт
-        from decorators import handle_db_errors, confirm_action, log_time, create_cacher
+        from decorators import confirm_action, create_cacher, handle_db_errors, log_time
     except ImportError:
         # Способ 3: относительный импорт с изменением sys.path
-        import sys
         import os
+        import sys
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-        from decorators import handle_db_errors, confirm_action, log_time, create_cacher
+        from decorators import confirm_action, create_cacher, handle_db_errors, log_time
 
 
 class Database:
-    """Класс для управления базой данных."""
+    """Класс для управления базой данных"""
     
-    def __init__(self, meta_file="db_meta.json"):
+    def __init__(self, meta_file=META_FILE):
         self.meta_file = meta_file
         self.metadata = load_metadata(meta_file)
         self.parser = QueryParser()
@@ -29,12 +31,12 @@ class Database:
         self.cacher = create_cacher()
     
     def _validate_column_spec(self, column_spec):
-        """Проверяет корректность спецификации столбца."""
+        """Проверяет корректность спецификации столбца"""
         if ':' not in column_spec:
             return False, f"Некорректный формат столбца: {column_spec}"
         
         col_name, col_type = column_spec.split(':', 1)
-        if col_type not in ['int', 'str', 'bool']:
+        if col_type not in VALID_TYPES:
             return False, f"Неподдерживаемый тип данных: {col_type}"
         
         return True, (col_name.strip(), col_type)
@@ -57,7 +59,7 @@ class Database:
         # Сохраняем таблицу в метаданных
         self.metadata[table_name] = {
             'columns': columns,
-            'data_file': f"data/{table_name}.json"
+            'data_file': f"{DATA_DIR}/{table_name}.json"
         }
         
         save_metadata(self.metadata, self.meta_file)
@@ -75,7 +77,7 @@ class Database:
         
         # Удаляем файл с данными, если он существует
         import os
-        data_file = self.metadata[table_name].get('data_file', f"data/{table_name}.json")
+        data_file = self.metadata[table_name].get('data_file', f"{DATA_DIR}/{table_name}.json") # noqa: E501
         if os.path.exists(data_file):
             os.remove(data_file)
         
@@ -89,16 +91,16 @@ class Database:
     
     @handle_db_errors
     def list_tables(self):
-        """Возвращает список всех таблиц."""
+        """Возвращает список всех таблиц"""
         return list(self.metadata.keys())
     
     def get_metadata(self):
-        """Возвращает текущие метаданные."""
+        """Возвращает текущие метаданные"""
         return self.metadata
     
     @handle_db_errors
     def table_info(self, table_name):
-        """Возвращает информацию о таблице."""
+        """Возвращает информацию о таблице"""
         if table_name not in self.metadata:
             return False, f'Таблица "{table_name}" не существует.'
         
@@ -159,11 +161,11 @@ class Database:
                     elif value.lower() in ['false', '0', 'no']:
                         value = False
                     else:
-                        return False, f'Неверный тип для столбца {col_name}. Ожидается bool.'
+                        return False, f'Неверный тип для столбца {col_name}. Ожидается bool.' # noqa: E501
                 elif isinstance(value, int):
                     value = bool(value)
                 else:
-                    return False, f'Неверный тип для столбца {col_name}. Ожидается bool.'
+                    return False, f'Неверный тип для столбца {col_name}. Ожидается bool.' # noqa: E501
             
             new_record[col_name] = value
         
@@ -174,7 +176,7 @@ class Database:
         # Очищаем кэш для этой таблицы
         self.cacher['clear_cache']()
         
-        return True, f'Запись с ID={next_id} успешно добавлена в таблицу "{table_name}".'
+        return True, f'Запись с ID={next_id} успешно добавлена в таблицу "{table_name}".' # noqa: E501
     
     @handle_db_errors
     @log_time
@@ -185,7 +187,7 @@ class Database:
         
         # Создаем ключ для кэша
         if where_clause:
-            cache_key = f"select_{table_name}_where_{where_clause['column']}_{where_clause['value']}"
+            cache_key = f"select_{table_name}_where_{where_clause['column']}_{where_clause['value']}" # noqa: E501
         else:
             cache_key = f"select_{table_name}_all"
         
@@ -224,7 +226,7 @@ class Database:
     
     @handle_db_errors
     def update(self, table_name, set_clause, where_clause):
-        """Обновляет записи в таблице."""
+        """Обновляет записи в таблице"""
         if table_name not in self.metadata:
             return False, f'Таблица "{table_name}" не существует.'
         
@@ -234,7 +236,7 @@ class Database:
         # Проверяем существование столбца для SET
         set_column = set_clause['column']
         if set_column not in columns_dict:
-            return False, f'Столбец "{set_column}" не существует в таблице "{table_name}".'
+            return False, f'Столбец "{set_column}" не существует в таблице "{table_name}".' # noqa: E501
         
         # Загружаем данные
         data = load_table_data(table_name)
@@ -257,7 +259,7 @@ class Database:
                 elif new_value.lower() in ['false', '0', 'no']:
                     new_value = False
                 else:
-                    return False, f'Неверный тип для столбца {set_column}. Ожидается bool.'
+                    return False, f'Неверный тип для столбца {set_column}. Ожидается bool.' # noqa: E501
             else:
                 return False, f'Неверный тип для столбца {set_column}. Ожидается bool.'
         
@@ -291,9 +293,9 @@ class Database:
             self.cacher['clear_cache']()
             
             if len(updated_ids) == 1:
-                return True, f'Запись с ID={updated_ids[0]} в таблице "{table_name}" успешно обновлена.'
+                return True, f'Запись с ID={updated_ids[0]} в таблице "{table_name}" успешно обновлена.' # noqa: E501
             else:
-                return True, f'{len(updated_ids)} записей в таблице "{table_name}" успешно обновлены.'
+                return True, f'{len(updated_ids)} записей в таблице "{table_name}" успешно обновлены.' # noqa: E501
         else:
             return False, f'Не найдено записей для обновления в таблице "{table_name}".'
     
@@ -333,15 +335,15 @@ class Database:
                 
                 return True, f'Запись(и) с ID={", ".join(map(str, deleted_ids))} успешно удалена(ы) из таблицы "{table_name}".' # noqa: E501
             else:
-                return False, f'Не найдено записей для удаления в таблице "{table_name}".'
+                return False, f'Не найдено записей для удаления в таблице "{table_name}".' # noqa: E501
         else:
             # Если нет условия WHERE, не позволяем удалять все
-            return False, 'Для удаления всех записей используйте явное условие или команду drop_table.'
+            return False, 'Для удаления всех записей используйте явное условие или команду drop_table' # noqa: E501
     
     def get_cache_stats(self):
-        """Получить статистику кэша."""
+        """Получить статистику кэша"""
         return self.cacher['get_stats']()
     
     def clear_cache(self):
-        """Очистить кэш."""
+        """Очистить кэш"""
         return self.cacher['clear_cache']()

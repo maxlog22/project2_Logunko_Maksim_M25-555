@@ -1,2 +1,5 @@
 .venv
 dist/
+db_meta.json
+data/
+__pycache__

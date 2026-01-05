@@ -1,16 +1,19 @@
-import time
+"""Реализация декораторов и замыкания для кэширования"""
+
 import functools
+import time
+
 import prompt
 
 
 def handle_db_errors(func):
-    """Декоратор для обработки ошибок базы данных."""
+    """Декоратор для обработки ошибок базы данных"""
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
         except FileNotFoundError:
-            return False, "Ошибка: Файл данных не найден. Возможно, база данных не инициализирована."
+            return False, "Ошибка: Файл данных не найден. Возможно, база данных не инициализирована." # noqa: E501
         except KeyError as e:
             return False, f"Ошибка: Таблица или столбец {e} не найден."
         except ValueError as e:
@@ -21,7 +24,7 @@ def handle_db_errors(func):
 
 
 def confirm_action(action_name):
-    """Декоратор для подтверждения опасных операций."""
+    """Декоратор для подтверждения опасных операций"""
     def decorator(func):
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
@@ -31,7 +34,7 @@ def confirm_action(action_name):
                 table_name = args[1]  # Второй аргумент - имя таблицы
             
             if table_name:
-                message = f'Вы уверены, что хотите выполнить "{action_name}" для таблицы "{table_name}"? [y/N]: '
+                message = f'Вы уверены, что хотите выполнить "{action_name}" для таблицы "{table_name}"? [y/N]: ' # noqa: E501
             else:
                 message = f'Вы уверены, что хотите выполнить "{action_name}"? [y/N]: '
             
@@ -46,7 +49,7 @@ def confirm_action(action_name):
 
 
 def log_time(func):
-    """Декоратор для замера времени выполнения функции."""
+    """Декоратор для замера времени выполнения функции"""
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
         start_time = time.monotonic()
@@ -60,11 +63,11 @@ def log_time(func):
 
 
 def create_cacher():
-    """Фабрика функций для кэширования результатов."""
+    """Фабрика функций для кэширования результатов"""
     cache = {}
     
     def cache_result(key, value_func):
-        """Внутренняя функция для кэширования."""
+        """Внутренняя функция для кэширования"""
         if key in cache:
             print(f"Использован кэш для ключа: {key}")
             return cache[key]
@@ -80,7 +83,7 @@ def create_cacher():
         print("Кэш очищен.")
     
     def get_cache_stats():
-        """Получить статистику кэша."""
+        """Получить статистику кэша"""
         return {
             'size': len(cache),
             'keys': list(cache.keys())

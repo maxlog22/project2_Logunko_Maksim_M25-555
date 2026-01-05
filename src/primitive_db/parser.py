@@ -1,8 +1,9 @@
+"""Функции для разбора сложных команд"""
 import shlex
 
 
 class QueryParser:
-    """Парсер SQL-подобных команд."""
+    """Парсер SQL-подобных команд"""
     
     @staticmethod
     def parse_insert(query):
@@ -193,7 +194,7 @@ class QueryParser:
     
     @staticmethod
     def parse_value(value_str):
-        """Преобразует строковое значение в соответствующий тип."""
+        """Преобразует строковое значение в соответствующий тип"""
         value_str = value_str.strip().strip('"\'')
         
         # Проверяем на boolean

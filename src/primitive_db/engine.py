@@ -1,3 +1,5 @@
+"""Основной цикл, обработка ввода пользователя и вызов соответствующих команд"""
+
 import shlex
 
 import prompt
@@ -8,7 +10,7 @@ from .parser import QueryParser
 
 
 class DatabaseEngine:
-    """Двигатель базы данных для обработки команд."""
+    """Двигатель базы данных для обработки команд"""
     
     def __init__(self):
         self.db = Database()
@@ -16,7 +18,7 @@ class DatabaseEngine:
         self.running = True
     
     def print_help(self):
-        """Выводит справочную информацию."""
+        """Выводит справочную информацию"""
         print("\n***Операции с данными***")
         print("Функции:")
         print("<command> insert into <имя_таблицы> values (<значение1>, <значение2>, ...) - создать запись.") # noqa: E501
@@ -36,7 +38,7 @@ class DatabaseEngine:
         print("<command> help - справочная информация\n")
     
     def format_table_output(self, data, table_name):
-        """Форматирует данные таблицы для вывода."""
+        """Форматирует данные таблицы для вывода"""
         if not data:
             print("Нет данных для отображения.")
             return
@@ -67,7 +69,7 @@ class DatabaseEngine:
         print(table)
     
     def process_command(self, command, args):
-        """Обрабатывает команду."""
+        """Обрабатывает команду"""
         try:
             # Объединяем команду и аргументы для парсинга
             full_command = ' '.join([command] + args)
@@ -84,14 +86,14 @@ class DatabaseEngine:
             elif command.lower() == 'select':
                 parsed = self.parser.parse_select(full_command)
                 if parsed:
-                    success, result = self.db.select(parsed['table'], parsed.get('where'))
+                    success, result = self.db.select(parsed['table'], parsed.get('where')) # noqa: E501
                     if success:
                         if result:
                             self.format_table_output(result, parsed['table'])
                         else:
                             print("Нет данных, соответствующих условию.")
                     else:
-                        print(result)  # В данном случае result содержит сообщение об ошибке
+                        print(result)  # В данном случае result содержит сообщение об ошибке # noqa: E501
                 else:
                     print("Ошибка: Неверный формат команды SELECT.")
             
@@ -110,7 +112,7 @@ class DatabaseEngine:
             elif command.lower() == 'delete':
                 parsed = self.parser.parse_delete(full_command)
                 if parsed:
-                    success, message = self.db.delete(parsed['table'], parsed.get('where'))
+                    success, message = self.db.delete(parsed['table'], parsed.get('where')) # noqa: E501
                     print(message)
                 else:
                     print("Ошибка: Неверный формат команды DELETE.")
@@ -154,7 +156,7 @@ class DatabaseEngine:
             
             elif command == "cache_stats":
                 stats = self.db.get_cache_stats()
-                print(f"Статистика кэша:")
+                print("Статистика кэша:")
                 print(f"  Размер: {stats['size']}")
                 print(f"  Ключи: {stats['keys']}")
             
@@ -176,7 +178,7 @@ class DatabaseEngine:
             print(f"Ошибка при выполнении команды: {e}")
     
     def run(self):
-        """Основной цикл программы."""
+        """Основной цикл программы"""
         print("\n***Операции с данными***")
         print("Функции:")
         print("<command> insert into <имя_таблицы> values (<значение1>, <значение2>, ...) - создать запись.") # noqa: E501
